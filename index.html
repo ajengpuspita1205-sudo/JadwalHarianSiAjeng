@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Harian Ajeng 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #FDF4F5; /* Soft Pink Background */
+            --container-bg: #FFFFFF;
+            --text-color: #594A4E; /* Soft Dark Brown */
+            --primary-btn: #FFC4C4; /* Pastel Red/Pink */
+            --primary-hover: #FFABAF;
+            --item-bg: #FFF3E4; /* Soft Peach */
+            --hobby-bg: #E4F1FF; /* Soft Blue */
+            --routine-bg: #E8FFCE; /* Soft Green */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: radial-gradient(#FFC4C4 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(255, 196, 196, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: #8c7b80;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input, select, button {
+            padding: 12px 15px;
+            border: 2px solid #FDF4F5;
+            border-radius: 15px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-btn);
+        }
+
+        input[type="text"] {
+            flex: 2;
+        }
+
+        input[type="time"], select {
+            flex: 1;
+        }
+
+        button.add-btn {
+            background-color: var(--primary-btn);
+            color: var(--text-color);
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 196, 196, 0.4);
+        }
+
+        button.add-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        ul {
+            list-style: none;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border-radius: 18px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.4s ease;
+        }
+
+        li.kegiatan { background-color: var(--item-bg); }
+        li.hobi { background-color: var(--hobby-bg); }
+        li.rutinitas { background-color: var(--routine-bg); }
+
+        li.completed {
+            opacity: 0.6;
+            transform: scale(0.98);
+        }
+
+        li.completed .task-text {
+            text-decoration: line-through;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .time-badge {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .task-text {
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.2s;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #8c7b80;
+            font-style: italic;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✨ Daily Planner Ajeng ✨</h1>
+        <p class="subtitle">Warnai harimu dengan rutinitas & hobi yang produktif!</p>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Ketik aktivitasmu di sini... (misal: Baca Buku Novel)">
+            <div class="input-row">
+                <input type="time" id="timeInput" required>
+                <select id="categoryInput">
+                    <option value="rutinitas">🌿 Rutinitas</option>
+                    <option value="kegiatan">📝 Kegiatan</option>
+                    <option value="hobi">🎨 Hobi</option>
+                </select>
+                <button class="add-btn" onclick="addTask()">Tambah 💖</button>
+            </div>
+        </div>
+
+        <ul id="taskList">
+            </ul>
+        <div id="emptyState" class="empty-state">Belum ada jadwal hari ini. Yuk tambah sekarang! 🌸</div>
+    </div>
+
+    <script>
+        // Mengambil data dari LocalStorage
+        let tasks = JSON.parse(localStorage.getItem('ajengSchedules')) || [];
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const emptyState = document.getElementById('emptyState');
+            taskList.innerHTML = '';
+
+            // Mengurutkan jadwal berdasarkan waktu
+            tasks.sort((a, b) => a.time.localeCompare(b.time));
+
+            if(tasks.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                tasks.forEach((task, index) => {
+                    const li = document.createElement('li');
+                    li.className = `${task.category} ${task.completed ? 'completed' : ''}`;
+                    
+                    li.innerHTML = `
+                        <div class="task-info" onclick="toggleTask(${index})">
+                            <span class="time-badge">⏰ ${task.time}</span>
+                            <span class="task-text">${task.text}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTask(${index})">🗑️</button>
+                    `;
+                    taskList.appendChild(li);
+                });
+            }
+        }
+
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const timeInput = document.getElementById('timeInput');
+            const categoryInput = document.getElementById('categoryInput');
+
+            const text = taskInput.value.trim();
+            const time = timeInput.value;
+            const category = categoryInput.value;
+
+            if (text === '' || time === '') {
+                alert('Tolong isi nama aktivitas dan waktunya ya, Ajeng! 🥺');
+                return;
+            }
+
+            tasks.push({ text, time, category, completed: false });
+            saveData();
+            
+            taskInput.value = '';
